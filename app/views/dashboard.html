@@ -1,0 +1,123 @@
+{% extends "layouts/main.html" %}
+
+{% set pageName = "Dashboard" %}
+
+{% block content %}
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <h1 class="govuk-heading-xl">
+      Keeper data cleanse
+    </h1>
+    <p class="govuk-body-l">
+      Signed in as <strong>{{ user.name }}</strong> ({{ user.role }})
+    </p>
+  </div>
+</div>
+
+{# ── Summary cards ── #}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-one-quarter">
+    <div class="app-card app-card--blue">
+      <h2 class="govuk-heading-s govuk-!-margin-bottom-1">Backlog</h2>
+      <p class="govuk-heading-xl govuk-!-margin-bottom-1">{{ backlogCount }}</p>
+      <p class="govuk-body-s"><a href="/backlog" class="govuk-link govuk-link--no-visited-state">View backlog</a></p>
+    </div>
+  </div>
+  <div class="govuk-grid-column-one-quarter">
+    <div class="app-card app-card--yellow">
+      <h2 class="govuk-heading-s govuk-!-margin-bottom-1">To do</h2>
+      <p class="govuk-heading-xl govuk-!-margin-bottom-1">{{ todoCount }}</p>
+      <p class="govuk-body-s"><a href="/board?status=Todo" class="govuk-link govuk-link--no-visited-state">View board</a></p>
+    </div>
+  </div>
+  <div class="govuk-grid-column-one-quarter">
+    <div class="app-card app-card--orange">
+      <h2 class="govuk-heading-s govuk-!-margin-bottom-1">In progress</h2>
+      <p class="govuk-heading-xl govuk-!-margin-bottom-1">{{ inProgressCount }}</p>
+      <p class="govuk-body-s"><a href="/board?status=InProgress" class="govuk-link govuk-link--no-visited-state">View board</a></p>
+    </div>
+  </div>
+  <div class="govuk-grid-column-one-quarter">
+    <div class="app-card app-card--green">
+      <h2 class="govuk-heading-s govuk-!-margin-bottom-1">Resolved</h2>
+      <p class="govuk-heading-xl govuk-!-margin-bottom-1">{{ resolvedCount }}</p>
+      <p class="govuk-body-s">{{ ignoredCount }} ignored</p>
+    </div>
+  </div>
+</div>
+
+<div class="govuk-grid-row govuk-!-margin-top-6">
+  <div class="govuk-grid-column-one-quarter">
+    <div class="app-card app-card--purple">
+      <h2 class="govuk-heading-s govuk-!-margin-bottom-1">My issues</h2>
+      <p class="govuk-heading-xl govuk-!-margin-bottom-1">{{ myIssuesCount }}</p>
+      <p class="govuk-body-s"><a href="/my-issues" class="govuk-link govuk-link--no-visited-state">View my issues</a></p>
+    </div>
+  </div>
+  <div class="govuk-grid-column-one-quarter">
+    <div class="app-card">
+      <h2 class="govuk-heading-s govuk-!-margin-bottom-1">Total issues</h2>
+      <p class="govuk-heading-xl govuk-!-margin-bottom-1">{{ totalIssues }}</p>
+      <p class="govuk-body-s">All statuses</p>
+    </div>
+  </div>
+</div>
+
+{# ── Top issue types ── #}
+<div class="govuk-grid-row govuk-!-margin-top-8">
+  <div class="govuk-grid-column-two-thirds">
+    <h2 class="govuk-heading-m">Top issue types (unresolved)</h2>
+    <table class="govuk-table">
+      <thead class="govuk-table__header">
+        <tr class="govuk-table__row">
+          <th scope="col" class="govuk-table__header">Issue type</th>
+          <th scope="col" class="govuk-table__header govuk-table__header--numeric">Count</th>
+        </tr>
+      </thead>
+      <tbody class="govuk-table__body">
+        {% for rule in topRules %}
+        <tr class="govuk-table__row">
+          <td class="govuk-table__cell">
+            <strong>{{ rule.code }}</strong><br>
+            <span class="govuk-body-s govuk-!-margin-bottom-0">{{ rule.description }}</span>
+          </td>
+          <td class="govuk-table__cell govuk-table__cell--numeric">{{ rule.count }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="govuk-grid-column-one-third">
+    <h2 class="govuk-heading-m">Recently updated</h2>
+    <ul class="govuk-list">
+      {% for issue in recentIssues %}
+      <li class="govuk-!-margin-bottom-3">
+        <a href="/issues/{{ issue.id }}" class="govuk-link govuk-link--no-visited-state">{{ issue.id }}</a><br>
+        <span class="govuk-body-s">{{ issue.cph }} &middot; {{ formatDate(issue.lastUpdatedAtUtc) }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+{# ── Quick actions ── #}
+<div class="govuk-grid-row govuk-!-margin-top-6">
+  <div class="govuk-grid-column-full">
+    <h2 class="govuk-heading-m">Quick actions</h2>
+    <div class="govuk-button-group">
+      <a href="/backlog" role="button" draggable="false" class="govuk-button" data-module="govuk-button">
+        Review backlog
+      </a>
+      <a href="/board" role="button" draggable="false" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+        Open workspace board
+      </a>
+      <a href="/team" role="button" draggable="false" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+        Team workload
+      </a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "layouts/main.html" %}
+
+{% set pageName = "Team workload" %}
+
+{% block content %}
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+
+    <h1 class="govuk-heading-xl">Team workload</h1>
+    <p class="govuk-body-l">Overview of issue distribution across the team</p>
+
+    <table class="govuk-table">
+      <caption class="govuk-table__caption govuk-table__caption--m govuk-visually-hidden">Team members and their issue counts</caption>
+      <thead class="govuk-table__header">
+        <tr class="govuk-table__row">
+          <th scope="col" class="govuk-table__header">Name</th>
+          <th scope="col" class="govuk-table__header">Role</th>
+          <th scope="col" class="govuk-table__header govuk-table__header--numeric">To do</th>
+          <th scope="col" class="govuk-table__header govuk-table__header--numeric">In progress</th>
+          <th scope="col" class="govuk-table__header govuk-table__header--numeric">Resolved</th>
+          <th scope="col" class="govuk-table__header govuk-table__header--numeric">Active total</th>
+        </tr>
+      </thead>
+      <tbody class="govuk-table__body">
+        {% for member in teamStats %}
+        <tr class="govuk-table__row">
+          <td class="govuk-table__cell">
+            <a href="/board?assignee={{ member.id }}" class="govuk-link govuk-link--no-visited-state">{{ member.name }}</a>
+          </td>
+          <td class="govuk-table__cell govuk-body-s">{{ member.role }}</td>
+          <td class="govuk-table__cell govuk-table__cell--numeric">
+            {% if member.todoCount > 0 %}
+            <strong class="govuk-tag govuk-tag--yellow">{{ member.todoCount }}</strong>
+            {% else %}
+            <span class="govuk-hint govuk-!-margin-bottom-0">0</span>
+            {% endif %}
+          </td>
+          <td class="govuk-table__cell govuk-table__cell--numeric">
+            {% if member.inProgressCount > 0 %}
+            <strong class="govuk-tag govuk-tag--orange">{{ member.inProgressCount }}</strong>
+            {% else %}
+            <span class="govuk-hint govuk-!-margin-bottom-0">0</span>
+            {% endif %}
+          </td>
+          <td class="govuk-table__cell govuk-table__cell--numeric">
+            {% if member.resolvedCount > 0 %}
+            <strong class="govuk-tag govuk-tag--green">{{ member.resolvedCount }}</strong>
+            {% else %}
+            <span class="govuk-hint govuk-!-margin-bottom-0">0</span>
+            {% endif %}
+          </td>
+          <td class="govuk-table__cell govuk-table__cell--numeric">
+            <strong>{{ member.totalActive }}</strong>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+  </div>
+</div>
+
+{% endblock %}

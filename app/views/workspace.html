@@ -1,0 +1,178 @@
+{% extends "layouts/main.html" %}
+
+{% set pageName = "Workspace" %}
+
+{% block content %}
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+    <h1 class="govuk-heading-xl govuk-!-margin-bottom-2">Workspace</h1>
+    <p class="govuk-body-l govuk-!-margin-bottom-6">
+      {{ todoIssues | length }} to do, {{ inProgressIssues | length }} in progress, {{ resolvedIssues | length }} resolved
+    </p>
+
+    {# ── Filters ── #}
+    <div class="app-filter-panel govuk-!-margin-bottom-6">
+      <form method="get" action="/workspace">
+        <div class="govuk-grid-row">
+          <div class="govuk-grid-column-one-third">
+            <div class="govuk-form-group">
+              <label class="govuk-label" for="assignee">Assigned to</label>
+              <select class="govuk-select govuk-!-width-full" id="assignee" name="assignee">
+                <option value="">Everyone</option>
+                {% for member in teamMembers %}
+                <option value="{{ member.id }}" {% if filterAssignee == member.id %}selected{% endif %}>{{ member.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="govuk-grid-column-one-third">
+            <div class="govuk-form-group">
+              <label class="govuk-label" for="issueCode">Issue type</label>
+              <select class="govuk-select govuk-!-width-full" id="issueCode" name="issueCode">
+                <option value="">All issue types</option>
+                {% for code in issueCodeOptions %}
+                <option value="{{ code }}" {% if filterIssueCode == code %}selected{% endif %}>{{ code }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="govuk-grid-column-one-third govuk-!-padding-top-6">
+            <div class="govuk-button-group">
+              <button type="submit" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+                Apply filters
+              </button>
+              <a href="/workspace" class="govuk-link">Clear</a>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    {# ── Board columns ── #}
+    <div class="app-board">
+      {# ── To do column ── #}
+      <div class="app-board__column">
+        <div class="app-board__column-header app-board__column-header--yellow">
+          <h2 class="govuk-heading-s govuk-!-margin-bottom-0">
+            To do
+            <span class="govuk-caption-m">{{ todoIssues | length }}</span>
+          </h2>
+        </div>
+        <div class="app-board__column-body">
+          {% if todoIssues | length == 0 %}
+          <p class="govuk-body-s govuk-!-margin-top-2 app-board__empty">No issues to do. <a href="/backlog" class="govuk-link">Pull from backlog</a>.</p>
+          {% endif %}
+          {% for issue in todoIssues %}
+          <div class="app-card app-card--issue">
+            <h3 class="govuk-heading-s govuk-!-margin-bottom-1">
+              <a href="/issues/{{ issue.id }}" class="govuk-link govuk-link--no-visited-state">{{ issue.id }}</a>
+            </h3>
+            <p class="govuk-body-s govuk-!-margin-bottom-1"><code>{{ issue.cph }}</code></p>
+            <p class="govuk-body-s govuk-!-margin-bottom-2">{{ issue.description | truncate(80) }}</p>
+            <div class="app-card__meta">
+              <strong class="govuk-tag govuk-tag--grey app-tag--small">{{ issue.issueCode }}</strong>
+              {% if issue.assignedToName %}
+              <span class="govuk-body-s app-card__assignee">{{ issue.assignedToName }}</span>
+              {% else %}
+              <span class="govuk-body-s app-card__assignee app-card__assignee--unassigned">Unassigned</span>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      {# ── In progress column ── #}
+      <div class="app-board__column">
+        <div class="app-board__column-header app-board__column-header--orange">
+          <h2 class="govuk-heading-s govuk-!-margin-bottom-0">
+            In progress
+            <span class="govuk-caption-m">{{ inProgressIssues | length }}</span>
+          </h2>
+        </div>
+        <div class="app-board__column-body">
+          {% if inProgressIssues | length == 0 %}
+          <p class="govuk-body-s govuk-!-margin-top-2 app-board__empty">No issues in progress.</p>
+          {% endif %}
+          {% for issue in inProgressIssues %}
+          <div class="app-card app-card--issue">
+            <h3 class="govuk-heading-s govuk-!-margin-bottom-1">
+              <a href="/issues/{{ issue.id }}" class="govuk-link govuk-link--no-visited-state">{{ issue.id }}</a>
+            </h3>
+            <p class="govuk-body-s govuk-!-margin-bottom-1"><code>{{ issue.cph }}</code></p>
+            <p class="govuk-body-s govuk-!-margin-bottom-2">{{ issue.description | truncate(80) }}</p>
+            <div class="app-card__meta">
+              <strong class="govuk-tag govuk-tag--grey app-tag--small">{{ issue.issueCode }}</strong>
+              {% if issue.assignedToName %}
+              <span class="govuk-body-s app-card__assignee">{{ issue.assignedToName }}</span>
+              {% else %}
+              <span class="govuk-body-s app-card__assignee app-card__assignee--unassigned">Unassigned</span>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      {# ── Resolved column ── #}
+      <div class="app-board__column">
+        <div class="app-board__column-header app-board__column-header--green">
+          <h2 class="govuk-heading-s govuk-!-margin-bottom-0">
+            Resolved
+            <span class="govuk-caption-m">{{ resolvedIssues | length }}</span>
+          </h2>
+        </div>
+        <div class="app-board__column-body">
+          {% if resolvedIssues | length == 0 %}
+          <p class="govuk-body-s govuk-!-margin-top-2 app-board__empty">No issues resolved yet.</p>
+          {% endif %}
+          <form method="post" action="/workspace/archive">
+            {% if resolvedIssues | length > 0 %}
+            <div class="govuk-!-margin-bottom-3 govuk-!-margin-top-2">
+              <button type="submit" class="govuk-button govuk-button--secondary govuk-!-margin-bottom-0" data-module="govuk-button">
+                Archive selected
+              </button>
+            </div>
+            {% endif %}
+            {% for issue in resolvedIssues %}
+            <div class="app-card app-card--issue app-card--resolved">
+              <div class="govuk-checkboxes govuk-checkboxes--small govuk-!-margin-bottom-2">
+                <div class="govuk-checkboxes__item">
+                  <input class="govuk-checkboxes__input" id="archive-{{ issue.id }}" name="selectedIssues" type="checkbox" value="{{ issue.id }}">
+                  <label class="govuk-label govuk-checkboxes__label" for="archive-{{ issue.id }}">
+                    <span class="govuk-visually-hidden">Select {{ issue.id }} for archiving</span>
+                  </label>
+                </div>
+              </div>
+              <h3 class="govuk-heading-s govuk-!-margin-bottom-1">
+                <a href="/issues/{{ issue.id }}" class="govuk-link govuk-link--no-visited-state">{{ issue.id }}</a>
+                {% if issue.isIgnored %}
+                <strong class="govuk-tag govuk-tag--purple app-tag--small">Ignored</strong>
+                {% endif %}
+              </h3>
+              <p class="govuk-body-s govuk-!-margin-bottom-1"><code>{{ issue.cph }}</code></p>
+              <p class="govuk-body-s govuk-!-margin-bottom-2">{{ issue.description | truncate(80) }}</p>
+              <div class="app-card__meta">
+                <strong class="govuk-tag govuk-tag--grey app-tag--small">{{ issue.issueCode }}</strong>
+                {% if issue.assignedToName %}
+                <span class="govuk-body-s app-card__assignee">{{ issue.assignedToName }}</span>
+                {% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="govuk-!-margin-top-6">
+      <a href="/backlog" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+        Pull more issues from backlog
+      </a>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

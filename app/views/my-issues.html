@@ -1,0 +1,66 @@
+{% extends "layouts/main.html" %}
+
+{% set pageName = "My issues" %}
+
+{% block content %}
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+
+    <h1 class="govuk-heading-xl">My issues</h1>
+    <p class="govuk-body-l">Issues assigned to <strong>{{ user.name }}</strong></p>
+
+    {% if issues.length == 0 %}
+    <div class="govuk-inset-text">
+      You have no issues assigned to you. Visit the <a href="/board" class="govuk-link">workspace board</a> to pick up issues.
+    </div>
+    {% else %}
+
+    <table class="govuk-table">
+      <caption class="govuk-table__caption govuk-table__caption--m govuk-visually-hidden">Your assigned issues</caption>
+      <thead class="govuk-table__header">
+        <tr class="govuk-table__row">
+          <th scope="col" class="govuk-table__header">Issue ID</th>
+          <th scope="col" class="govuk-table__header">CPH</th>
+          <th scope="col" class="govuk-table__header">Issue type</th>
+          <th scope="col" class="govuk-table__header">Description</th>
+          <th scope="col" class="govuk-table__header">Status</th>
+          <th scope="col" class="govuk-table__header">Updated</th>
+        </tr>
+      </thead>
+      <tbody class="govuk-table__body">
+        {% for issue in issues %}
+        <tr class="govuk-table__row">
+          <td class="govuk-table__cell">
+            <a href="/issues/{{ issue.id }}" class="govuk-link govuk-link--no-visited-state">{{ issue.id }}</a>
+          </td>
+          <td class="govuk-table__cell"><code>{{ issue.cph }}</code></td>
+          <td class="govuk-table__cell">
+            <strong class="govuk-tag govuk-tag--grey app-tag--small">{{ issue.issueCode }}</strong>
+          </td>
+          <td class="govuk-table__cell govuk-body-s">{{ issue.description | truncate(60) }}</td>
+          <td class="govuk-table__cell">
+            {% if issue.resolutionStatus == 'Todo' %}
+              <strong class="govuk-tag govuk-tag--yellow">To do</strong>
+            {% elif issue.resolutionStatus == 'InProgress' %}
+              <strong class="govuk-tag govuk-tag--orange">In progress</strong>
+            {% elif issue.resolutionStatus == 'Resolved' %}
+              <strong class="govuk-tag govuk-tag--green">Resolved</strong>
+            {% endif %}
+            {% if issue.isIgnored %}
+              <strong class="govuk-tag govuk-tag--purple">Ignored</strong>
+            {% endif %}
+          </td>
+          <td class="govuk-table__cell govuk-body-s">{{ formatDate(issue.lastUpdatedAtUtc) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <p class="govuk-body-s">{{ issues.length }} issue{{ "s" if issues.length != 1 }} assigned to you</p>
+    {% endif %}
+
+  </div>
+</div>
+
+{% endblock %}

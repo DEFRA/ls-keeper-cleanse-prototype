@@ -1,0 +1,344 @@
+{% extends "layouts/main.html" %}
+
+{% set pageName = issue.id + " – Issue detail" %}
+
+{% block beforeContent %}
+{{ govukBackLink({
+  text: "Back",
+  href: "javascript:history.back()"
+}) }}
+{% endblock %}
+
+{% block content %}
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+
+    {# ── Header ── #}
+    <span class="govuk-caption-xl">Issue</span>
+    <h1 class="govuk-heading-xl govuk-!-margin-bottom-4">{{ issue.id }}</h1>
+
+    {# ── Status banner ── #}
+    <div class="govuk-!-margin-bottom-6">
+      {% if issue.isArchived %}
+        <strong class="govuk-tag govuk-tag--grey">Archived</strong>
+      {% elif issue.resolutionStatus == 'None' %}
+        <strong class="govuk-tag govuk-tag--blue">Backlog</strong>
+      {% elif issue.resolutionStatus == 'Todo' %}
+        <strong class="govuk-tag govuk-tag--yellow">To do</strong>
+      {% elif issue.resolutionStatus == 'InProgress' %}
+        <strong class="govuk-tag govuk-tag--orange">In progress</strong>
+      {% elif issue.resolutionStatus == 'Resolved' %}
+        <strong class="govuk-tag govuk-tag--green">Resolved</strong>
+      {% endif %}
+      {% if issue.isIgnored %}
+        <strong class="govuk-tag govuk-tag--purple">Ignored</strong>
+      {% endif %}
+      {% if issue.assignedToName %}
+        <strong class="govuk-tag govuk-tag--grey">{{ issue.assignedToName }}</strong>
+      {% endif %}
+    </div>
+
+    {# ── Issue details ── #}
+    <h2 class="govuk-heading-m">Issue details</h2>
+    <dl class="govuk-summary-list">
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Issue type</dt>
+        <dd class="govuk-summary-list__value">{{ issue.issueCode }}</dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Rule code</dt>
+        <dd class="govuk-summary-list__value">{{ issue.ruleCode }}</dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Error code</dt>
+        <dd class="govuk-summary-list__value">{{ issue.errorCode }}</dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Description</dt>
+        <dd class="govuk-summary-list__value">{{ issue.description }}</dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">CPH</dt>
+        <dd class="govuk-summary-list__value"><code>{{ issue.cph }}</code></dd>
+      </div>
+      {% if issue.ctsLidFullIdentifier %}
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">CTS LID</dt>
+        <dd class="govuk-summary-list__value"><code>{{ issue.ctsLidFullIdentifier }}</code></dd>
+      </div>
+      {% endif %}
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Location</dt>
+        <dd class="govuk-summary-list__value">{{ issue.locationName }}, {{ issue.county }}</dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Created</dt>
+        <dd class="govuk-summary-list__value">{{ formatDateTime(issue.createdAtUtc) }}</dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Last updated</dt>
+        <dd class="govuk-summary-list__value">{{ formatDateTime(issue.lastUpdatedAtUtc) }}</dd>
+      </div>
+      {% if issue.resolvedAtUtc %}
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Resolved</dt>
+        <dd class="govuk-summary-list__value">{{ formatDateTime(issue.resolvedAtUtc) }}</dd>
+      </div>
+      {% endif %}
+      {% if issue.archivedAtUtc %}
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Archived</dt>
+        <dd class="govuk-summary-list__value">{{ formatDateTime(issue.archivedAtUtc) }}</dd>
+      </div>
+      {% endif %}
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Operation ID</dt>
+        <dd class="govuk-summary-list__value"><code>{{ issue.operationId }}</code></dd>
+      </div>
+    </dl>
+
+    {# ── Actions ── #}
+    <h2 class="govuk-heading-m govuk-!-margin-top-8">Actions</h2>
+
+    {# Move to workspace (from backlog) #}
+    {% if issue.resolutionStatus == 'None' and not issue.isArchived %}
+    <div class="govuk-!-margin-bottom-4">
+      <form method="post" action="/issues/{{ issue.id }}/commit">
+        <input type="hidden" name="returnTo" value="/issues/{{ issue.id }}">
+        <button type="submit" class="govuk-button" data-module="govuk-button">
+          Move to workspace
+        </button>
+      </form>
+    </div>
+    {% endif %}
+
+    {# Unarchive #}
+    {% if issue.isArchived %}
+    <div class="govuk-!-margin-bottom-4">
+      <form method="post" action="/issues/{{ issue.id }}/unarchive">
+        <button type="submit" class="govuk-button govuk-button--warning" data-module="govuk-button">
+          Mark as unresolved
+        </button>
+        <p class="govuk-hint">This will return the issue to the workspace as To do.</p>
+      </form>
+    </div>
+    {% endif %}
+
+    {# Status changes (only when in workspace and not archived) #}
+    {% if not issue.isArchived and issue.resolutionStatus != 'None' and not issue.isIgnored %}
+    <div class="govuk-!-margin-bottom-4">
+      <form method="post" action="/issues/{{ issue.id }}/status" class="app-inline-form">
+        <div class="govuk-form-group">
+          <label class="govuk-label govuk-!-display-inline" for="status-select">Change status to</label>
+          <select class="govuk-select" id="status-select" name="status">
+            {% if issue.resolutionStatus != 'Todo' %}
+            <option value="Todo">To do</option>
+            {% endif %}
+            {% if issue.resolutionStatus != 'InProgress' %}
+            <option value="InProgress">In progress</option>
+            {% endif %}
+            {% if issue.resolutionStatus != 'Resolved' %}
+            <option value="Resolved">Resolved</option>
+            {% endif %}
+          </select>
+          <button type="submit" class="govuk-button govuk-button--secondary govuk-!-margin-left-2" data-module="govuk-button">
+            Update status
+          </button>
+        </div>
+      </form>
+    </div>
+    {% endif %}
+
+    {# Assignment (only when in workspace and not archived) #}
+    {% if not issue.isArchived and issue.resolutionStatus != 'None' %}
+    <div class="govuk-!-margin-bottom-4">
+      {% if issue.assignedTo %}
+      <form method="post" action="/issues/{{ issue.id }}/unassign" class="app-inline-form">
+        <p class="govuk-body">
+          Currently assigned to <strong>{{ issue.assignedToName }}</strong>
+          <button type="submit" class="govuk-button govuk-button--warning govuk-!-margin-left-2 govuk-!-margin-bottom-0" data-module="govuk-button">
+            Unassign
+          </button>
+        </p>
+      </form>
+      {% endif %}
+
+      <form method="post" action="/issues/{{ issue.id }}/assign" class="app-inline-form">
+        <div class="govuk-form-group">
+          <label class="govuk-label govuk-!-display-inline" for="assignedTo">Assign to</label>
+          <select class="govuk-select" id="assignedTo" name="assignedTo">
+            <option value="">Select a team member</option>
+            {% for member in teamMembers %}
+            <option value="{{ member.id }}">{{ member.name }} ({{ member.role }})</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="govuk-button govuk-button--secondary govuk-!-margin-left-2" data-module="govuk-button">
+            Assign
+          </button>
+        </div>
+      </form>
+    </div>
+    {% endif %}
+
+    {# Ignore (only when in workspace and not archived) #}
+    {% if not issue.isArchived and issue.resolutionStatus != 'None' %}
+    <div class="govuk-!-margin-bottom-4">
+      {% if not issue.isIgnored %}
+      <details class="govuk-details">
+        <summary class="govuk-details__summary">
+          <span class="govuk-details__summary-text">Ignore this issue</span>
+        </summary>
+        <div class="govuk-details__text">
+          <form method="post" action="/issues/{{ issue.id }}/ignore">
+            <div class="govuk-form-group">
+              <label class="govuk-label" for="ignore-reason">Reason for ignoring</label>
+              <textarea class="govuk-textarea" id="ignore-reason" name="reason" rows="3"></textarea>
+            </div>
+            <button type="submit" class="govuk-button govuk-button--warning" data-module="govuk-button">
+              Ignore issue
+            </button>
+          </form>
+        </div>
+      </details>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {# Archive (resolved but not yet archived) #}
+    {% if issue.resolutionStatus == 'Resolved' and not issue.isArchived %}
+    <div class="govuk-!-margin-bottom-4">
+      <form method="post" action="/issues/{{ issue.id }}/archive">
+        <button type="submit" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+          Archive this issue
+        </button>
+      </form>
+    </div>
+    {% endif %}
+
+    {# Return to backlog (only when in workspace, not resolved/archived) #}
+    {% if not issue.isArchived and issue.resolutionStatus != 'None' and issue.resolutionStatus != 'Resolved' %}
+    <div class="govuk-!-margin-bottom-4">
+      <form method="post" action="/issues/{{ issue.id }}/return-to-backlog">
+        <button type="submit" class="govuk-button govuk-button--warning" data-module="govuk-button">
+          Return to backlog
+        </button>
+        <p class="govuk-hint">This will unassign and return the issue to the backlog.</p>
+      </form>
+    </div>
+    {% endif %}
+
+    <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
+
+    {# ── Tabs: Comments / History ── #}
+    <div class="govuk-tabs" data-module="govuk-tabs">
+      <h2 class="govuk-tabs__title">Activity</h2>
+
+      <ul class="govuk-tabs__list">
+        <li class="govuk-tabs__list-item {% if activeTab == 'comments' %}govuk-tabs__list-item--selected{% endif %}">
+          <a class="govuk-tabs__tab" href="#comments">
+            Comments ({{ issue.comments | length }})
+          </a>
+        </li>
+        <li class="govuk-tabs__list-item {% if activeTab == 'history' %}govuk-tabs__list-item--selected{% endif %}">
+          <a class="govuk-tabs__tab" href="#history">
+            History ({{ issue.history | length }})
+          </a>
+        </li>
+      </ul>
+
+      {# ── Comments tab ── #}
+      <div class="govuk-tabs__panel {% if activeTab != 'comments' %}govuk-tabs__panel--hidden{% endif %}" id="comments">
+
+        <form method="post" action="/issues/{{ issue.id }}/comment" class="govuk-!-margin-bottom-6">
+          <div class="govuk-form-group">
+            <label class="govuk-label" for="comment">Add a comment</label>
+            <div class="govuk-hint">Add notes about your investigation, findings, or any actions taken.</div>
+            <textarea class="govuk-textarea" id="comment" name="comment" rows="4"></textarea>
+          </div>
+          <button type="submit" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+            Post comment
+          </button>
+        </form>
+
+        {% if issue.comments.length > 0 %}
+        <ol class="app-timeline">
+          {% for comment in issue.comments | reverse %}
+          <li class="app-timeline__entry">
+            <h3 class="app-timeline__author">
+              {% if comment.authorId == 'system' %}
+              <span class="app-timeline__author--system">System</span>
+              {% else %}
+              {{ comment.author }}
+              {% endif %}
+            </h3>
+            <p class="app-timeline__date">{{ formatDateTime(comment.createdAtUtc) }}</p>
+            <div class="app-timeline__body">
+              <p class="govuk-body">{{ comment.text }}</p>
+            </div>
+          </li>
+          {% endfor %}
+        </ol>
+        {% else %}
+        <p class="govuk-body govuk-hint">No comments yet.</p>
+        {% endif %}
+      </div>
+
+      {# ── History tab ── #}
+      <div class="govuk-tabs__panel {% if activeTab != 'history' %}govuk-tabs__panel--hidden{% endif %}" id="history">
+        {% if issue.history and issue.history.length > 0 %}
+        <table class="govuk-table">
+          <thead class="govuk-table__header">
+            <tr class="govuk-table__row">
+              <th scope="col" class="govuk-table__header">Date</th>
+              <th scope="col" class="govuk-table__header">Action</th>
+              <th scope="col" class="govuk-table__header">Detail</th>
+              <th scope="col" class="govuk-table__header">By</th>
+            </tr>
+          </thead>
+          <tbody class="govuk-table__body">
+            {% for entry in issue.history | reverse %}
+            <tr class="govuk-table__row">
+              <td class="govuk-table__cell govuk-body-s">{{ formatDateTime(entry.timestamp) }}</td>
+              <td class="govuk-table__cell">
+                <strong>{{ entry.action }}</strong>
+              </td>
+              <td class="govuk-table__cell govuk-body-s">{{ entry.detail }}</td>
+              <td class="govuk-table__cell govuk-body-s">{{ entry.performedBy }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="govuk-body govuk-hint">No history recorded.</p>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+
+  {# ── Sidebar ── #}
+  <div class="govuk-grid-column-one-third">
+    <aside class="app-sidebar">
+      <h2 class="govuk-heading-s">Holding links</h2>
+      <p class="govuk-body-s">In a production system, these would link to the CTS and SAM holding records:</p>
+      <ul class="govuk-list govuk-body-s">
+        {% if issue.ctsLidFullIdentifier %}
+        <li>
+          <a href="#" class="govuk-link">View CTS holding ({{ issue.ctsLidFullIdentifier }})</a>
+        </li>
+        {% endif %}
+        <li>
+          <a href="#" class="govuk-link">View SAM holding ({{ issue.cph }})</a>
+        </li>
+      </ul>
+
+      <hr class="govuk-section-break govuk-section-break--m govuk-section-break--visible">
+
+      <h2 class="govuk-heading-s">Related issues</h2>
+      <p class="govuk-body-s govuk-hint">In production, this section would show other issues for the same CPH or holding.</p>
+    </aside>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,181 @@
+{% extends "layouts/main.html" %}
+
+{% set pageName = "Backlog" %}
+
+{% block content %}
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+
+    <h1 class="govuk-heading-xl govuk-!-margin-bottom-2">
+      Backlog
+    </h1>
+    <p class="govuk-body-l govuk-!-margin-bottom-6">{{ totalCount }} unresolved issues. {{ inWorkspaceCount }} currently in workspace.</p>
+
+    {# ── Search and filters ── #}
+    <div class="app-filter-panel govuk-!-margin-bottom-6">
+      <form method="get" action="/backlog">
+        <div class="govuk-grid-row">
+          <div class="govuk-grid-column-one-half">
+            <div class="govuk-form-group">
+              <label class="govuk-label" for="search">Search</label>
+              <input class="govuk-input" id="search" name="search" type="search" value="{{ search }}" placeholder="CPH, issue ID, LID, location name">
+            </div>
+          </div>
+        </div>
+        <div class="govuk-grid-row">
+          <div class="govuk-grid-column-one-third">
+            <div class="govuk-form-group">
+              <label class="govuk-label" for="issueCode">Issue type</label>
+              <select class="govuk-select govuk-!-width-full" id="issueCode" name="issueCode">
+                <option value="">All issue types</option>
+                {% for code in issueCodeOptions %}
+                <option value="{{ code }}" {% if filterIssueCode == code %}selected{% endif %}>{{ code }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="govuk-grid-column-one-third">
+            <div class="govuk-form-group">
+              <label class="govuk-label" for="ruleCode">Rule code</label>
+              <select class="govuk-select govuk-!-width-full" id="ruleCode" name="ruleCode">
+                <option value="">All rule codes</option>
+                {% for code in ruleCodeOptions %}
+                <option value="{{ code }}" {% if filterRuleCode == code %}selected{% endif %}>{{ code }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="govuk-grid-column-one-third">
+            <div class="govuk-form-group">
+              <label class="govuk-label" for="county">County</label>
+              <select class="govuk-select govuk-!-width-full" id="county" name="county">
+                <option value="">All counties</option>
+                {% for c in countyOptions %}
+                <option value="{{ c }}" {% if filterCounty == c %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="govuk-button-group">
+          <button type="submit" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+            Apply filters
+          </button>
+          <a href="/backlog" class="govuk-link">Clear filters</a>
+        </div>
+      </form>
+    </div>
+
+    {# ── Bulk actions ── #}
+    <form method="post" action="/backlog/commit">
+      <div class="govuk-!-margin-bottom-4">
+        <button type="submit" class="govuk-button" data-module="govuk-button">
+          Move selected to workspace
+        </button>
+      </div>
+
+      {# ── Issues table ── #}
+      <table class="govuk-table">
+        <thead class="govuk-table__header">
+          <tr class="govuk-table__row">
+            <th scope="col" class="govuk-table__header app-table__header--checkbox">
+              <div class="govuk-checkboxes govuk-checkboxes--small">
+                <div class="govuk-checkboxes__item">
+                  <input class="govuk-checkboxes__input" id="select-all" type="checkbox" data-module="app-select-all">
+                  <label class="govuk-label govuk-checkboxes__label" for="select-all">
+                    <span class="govuk-visually-hidden">Select all</span>
+                  </label>
+                </div>
+              </div>
+            </th>
+            <th scope="col" class="govuk-table__header">Issue ID</th>
+            <th scope="col" class="govuk-table__header">CPH</th>
+            <th scope="col" class="govuk-table__header">Issue type</th>
+            <th scope="col" class="govuk-table__header">Location</th>
+            <th scope="col" class="govuk-table__header">Description</th>
+            <th scope="col" class="govuk-table__header">Created</th>
+          </tr>
+        </thead>
+        <tbody class="govuk-table__body">
+          {% for issue in issues %}
+          <tr class="govuk-table__row">
+            <td class="govuk-table__cell app-table__cell--checkbox">
+              <div class="govuk-checkboxes govuk-checkboxes--small">
+                <div class="govuk-checkboxes__item">
+                  <input class="govuk-checkboxes__input" id="issue-{{ issue.id }}" name="selectedIssues" type="checkbox" value="{{ issue.id }}">
+                  <label class="govuk-label govuk-checkboxes__label" for="issue-{{ issue.id }}">
+                    <span class="govuk-visually-hidden">Select {{ issue.id }}</span>
+                  </label>
+                </div>
+              </div>
+            </td>
+            <td class="govuk-table__cell">
+              <a href="/issues/{{ issue.id }}" class="govuk-link govuk-link--no-visited-state">{{ issue.id }}</a>
+            </td>
+            <td class="govuk-table__cell">
+              <code>{{ issue.cph }}</code>
+            </td>
+            <td class="govuk-table__cell">
+              <strong class="govuk-tag govuk-tag--grey">{{ issue.issueCode }}</strong>
+            </td>
+            <td class="govuk-table__cell govuk-body-s">{{ issue.locationName }}, {{ issue.county }}</td>
+            <td class="govuk-table__cell govuk-body-s">{{ issue.description }}</td>
+            <td class="govuk-table__cell govuk-body-s">{{ formatDate(issue.createdAtUtc) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </form>
+
+    {# ── Pagination ── #}
+    {% if totalPages > 1 %}
+    <nav class="govuk-pagination" role="navigation" aria-label="Pagination">
+      {% if page > 1 %}
+      <div class="govuk-pagination__prev">
+        <a class="govuk-link govuk-pagination__link" href="/backlog?page={{ page - 1 }}{% if search %}&search={{ search }}{% endif %}{% if filterIssueCode %}&issueCode={{ filterIssueCode }}{% endif %}{% if filterRuleCode %}&ruleCode={{ filterRuleCode }}{% endif %}{% if filterCounty %}&county={{ filterCounty }}{% endif %}" rel="prev">
+          <svg class="govuk-pagination__icon govuk-pagination__icon--prev" xmlns="http://www.w3.org/2000/svg" height="13" width="15" aria-hidden="true" focusable="false" viewBox="0 0 15 13">
+            <path d="m6.5938-0.0078125-6.7266 6.7266 6.7441 6.4062 1.377-1.449-4.1856-3.9768h12.896v-2h-12.984l4.2931-4.293-1.414-1.414z"></path>
+          </svg>
+          <span class="govuk-pagination__link-title">
+            Previous<span class="govuk-visually-hidden"> page</span>
+          </span>
+        </a>
+      </div>
+      {% endif %}
+
+      <ul class="govuk-pagination__list">
+        {% for p in range(1, totalPages + 1) %}
+        {% if p <= 3 or p > totalPages - 2 or (p >= page - 1 and p <= page + 1) %}
+        <li class="govuk-pagination__item {% if p == page %}govuk-pagination__item--current{% endif %}">
+          <a class="govuk-link govuk-pagination__link" href="/backlog?page={{ p }}{% if search %}&search={{ search }}{% endif %}{% if filterIssueCode %}&issueCode={{ filterIssueCode }}{% endif %}{% if filterRuleCode %}&ruleCode={{ filterRuleCode }}{% endif %}{% if filterCounty %}&county={{ filterCounty }}{% endif %}" aria-label="Page {{ p }}">
+            {{ p }}
+          </a>
+        </li>
+        {% endif %}
+        {% endfor %}
+      </ul>
+
+      {% if page < totalPages %}
+      <div class="govuk-pagination__next">
+        <a class="govuk-link govuk-pagination__link" href="/backlog?page={{ page + 1 }}{% if search %}&search={{ search }}{% endif %}{% if filterIssueCode %}&issueCode={{ filterIssueCode }}{% endif %}{% if filterRuleCode %}&ruleCode={{ filterRuleCode }}{% endif %}{% if filterCounty %}&county={{ filterCounty }}{% endif %}" rel="next">
+          <span class="govuk-pagination__link-title">
+            Next<span class="govuk-visually-hidden"> page</span>
+          </span>
+          <svg class="govuk-pagination__icon govuk-pagination__icon--next" xmlns="http://www.w3.org/2000/svg" height="13" width="15" aria-hidden="true" focusable="false" viewBox="0 0 15 13">
+            <path d="m8.107-0.0078125-1.4136 1.414 4.2926 4.293h-12.986v2h12.896l-4.1855 3.9766 1.377 1.4492 6.7441-6.4062-6.7246-6.7266z"></path>
+          </svg>
+        </a>
+      </div>
+      {% endif %}
+    </nav>
+    {% endif %}
+
+    <p class="govuk-body-s govuk-!-margin-top-4">
+      Showing {{ startIndex + 1 }}–{% if startIndex + pageSize < totalCount %}{{ startIndex + pageSize }}{% else %}{{ totalCount }}{% endif %} of {{ totalCount }} issues
+    </p>
+
+  </div>
+</div>
+
+{% endblock %}
