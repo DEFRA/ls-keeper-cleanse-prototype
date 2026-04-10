@@ -1,5 +1,6 @@
 {
-  "serviceName": "ls-keeper-cleanse-prototype",
+  "serviceName": "Keeper data cleanse",
+  "useServiceNavigation": true,
   "plugins": {
     "govuk-frontend": {
       "rebrand": true

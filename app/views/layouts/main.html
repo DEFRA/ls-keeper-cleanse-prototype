@@ -4,3 +4,37 @@ https://prototype-kit.service.gov.uk/docs/how-to-use-layouts
 #}
 
 {% extends "govuk-prototype-kit/layouts/govuk-branded.njk" %}
+
+{% block header %}
+  {{ super() }}
+  {# User switcher for prototype testing #}
+  <div class="app-user-switcher">
+    <div class="govuk-width-container">
+      <form method="post" action="/switch-user">
+        <input type="hidden" name="returnTo" value="{{ currentUrl }}">
+        <label for="switch-user-select">Signed in as:</label>
+        <select class="govuk-select" id="switch-user-select" name="current-user">
+          <option value="sarah.jones" {% if data['current-user'] == 'sarah.jones' or not data['current-user'] %}selected{% endif %}>Sarah Jones</option>
+          <option value="james.wilson" {% if data['current-user'] == 'james.wilson' %}selected{% endif %}>James Wilson</option>
+          <option value="emma.brown" {% if data['current-user'] == 'emma.brown' %}selected{% endif %}>Emma Brown</option>
+          <option value="michael.taylor" {% if data['current-user'] == 'michael.taylor' %}selected{% endif %}>Michael Taylor</option>
+          <option value="lisa.davies" {% if data['current-user'] == 'lisa.davies' %}selected{% endif %}>Lisa Davies</option>
+          <option value="david.evans" {% if data['current-user'] == 'david.evans' %}selected{% endif %}>David Evans</option>
+        </select>
+        <button type="submit" class="govuk-button govuk-button--secondary">Switch</button>
+      </form>
+    </div>
+  </div>
+{% endblock %}
+
+{% block govukServiceNavigation %}
+  {{ govukServiceNavigation({
+    serviceName: serviceName,
+    serviceUrl: "/",
+    navigation: [
+      { href: "/backlog", text: "Backlog", current: pageName == "Backlog" },
+      { href: "/workspace", text: "Workspace", current: pageName == "Workspace" },
+      { href: "/archive", text: "Archive", current: pageName == "Archive" }
+    ]
+  }) }}
+{% endblock %}

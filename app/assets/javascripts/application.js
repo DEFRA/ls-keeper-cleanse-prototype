@@ -4,5 +4,12 @@
 //
 
 window.GOVUKPrototypeKit.documentReady(() => {
-  // Add JavaScript here
+  // Select-all checkbox for backlog
+  const selectAll = document.getElementById('select-all')
+  if (selectAll) {
+    selectAll.addEventListener('change', function () {
+      const checkboxes = document.querySelectorAll('input[name="selectedIssues"]')
+      checkboxes.forEach(cb => { cb.checked = selectAll.checked })
+    })
+  }
 })

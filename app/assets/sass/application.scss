@@ -4,3 +4,220 @@
 // 
 
 // Add extra styles here
+
+// ══════════════════════════════════════════════════════════════
+// Dashboard cards
+// ══════════════════════════════════════════════════════════════
+.app-card {
+  padding: 15px 20px;
+  margin-bottom: 15px;
+  border-left: 5px solid govuk-colour("dark-grey");
+  background: govuk-colour("light-grey");
+
+  &--blue { border-left-color: govuk-colour("blue"); }
+  &--yellow { border-left-color: govuk-colour("yellow"); }
+  &--orange { border-left-color: govuk-colour("orange"); }
+  &--green { border-left-color: govuk-colour("green"); }
+  &--purple { border-left-color: govuk-colour("purple"); }
+}
+
+// ══════════════════════════════════════════════════════════════
+// Board (Kanban-style columns)
+// ══════════════════════════════════════════════════════════════
+.app-board {
+  display: flex;
+  gap: 20px;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+  }
+}
+
+.app-board__column {
+  flex: 1;
+  min-width: 0;
+  background: govuk-colour("light-grey");
+  border-radius: 0;
+}
+
+.app-board__column-header {
+  padding: 10px 15px;
+  border-bottom: 3px solid govuk-colour("mid-grey");
+
+  &--yellow { border-bottom-color: govuk-colour("yellow"); }
+  &--orange { border-bottom-color: govuk-colour("orange"); }
+  &--green  { border-bottom-color: govuk-colour("green"); }
+}
+
+.app-board__column-body {
+  padding: 10px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.app-board__empty {
+  color: govuk-colour("dark-grey");
+  text-align: center;
+  padding: 20px;
+}
+
+// Issue cards on the board
+.app-card--issue {
+  background: govuk-colour("white");
+  border-left: 4px solid govuk-colour("blue");
+  padding: 12px 15px;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+
+  &:hover {
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  }
+}
+
+.app-card--resolved {
+  border-left-color: govuk-colour("green");
+  opacity: 0.75;
+}
+
+.app-card__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.app-card__assignee {
+  color: govuk-colour("dark-grey");
+}
+
+.app-card__assignee--unassigned {
+  color: govuk-colour("red");
+  font-style: italic;
+}
+
+.app-tag--small {
+  font-size: 12px !important;
+  padding: 2px 6px !important;
+}
+
+// ══════════════════════════════════════════════════════════════
+// Filter panel
+// ══════════════════════════════════════════════════════════════
+.app-filter-panel {
+  background: govuk-colour("light-grey");
+  padding: 20px;
+  border-bottom: 2px solid govuk-colour("mid-grey");
+}
+
+// ══════════════════════════════════════════════════════════════
+// Inline form (status/assign dropdowns on detail page)
+// ══════════════════════════════════════════════════════════════
+.app-inline-form .govuk-form-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+// ══════════════════════════════════════════════════════════════
+// Activity timeline
+// ══════════════════════════════════════════════════════════════
+.app-timeline {
+  list-style: none;
+  padding-left: 0;
+  border-left: 3px solid govuk-colour("mid-grey");
+  margin-left: 10px;
+}
+
+.app-timeline__entry {
+  padding: 0 0 20px 20px;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 4px;
+    width: 13px;
+    height: 13px;
+    background: govuk-colour("blue");
+    border-radius: 50%;
+    border: 2px solid govuk-colour("white");
+  }
+}
+
+.app-timeline__author {
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 0;
+}
+
+.app-timeline__author--system {
+  color: govuk-colour("dark-grey");
+  font-style: italic;
+}
+
+.app-timeline__date {
+  font-size: 14px;
+  color: govuk-colour("dark-grey");
+  margin-bottom: 5px;
+}
+
+.app-timeline__body {
+  margin-top: 5px;
+}
+
+// ══════════════════════════════════════════════════════════════
+// Sidebar
+// ══════════════════════════════════════════════════════════════
+.app-sidebar {
+  background: govuk-colour("light-grey");
+  padding: 20px;
+}
+
+// ══════════════════════════════════════════════════════════════
+// Table checkbox alignment
+// ══════════════════════════════════════════════════════════════
+.app-table__header--checkbox,
+.app-table__cell--checkbox {
+  width: 40px;
+
+  .govuk-checkboxes__item {
+    min-height: auto;
+    padding-left: 24px;
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// User switcher bar
+// ══════════════════════════════════════════════════════════════
+.app-user-switcher {
+  background: govuk-colour("dark-grey");
+  color: govuk-colour("white");
+  padding: 8px 15px;
+  font-size: 14px;
+
+  a {
+    color: govuk-colour("white");
+  }
+
+  .govuk-select {
+    font-size: 14px;
+    height: 30px;
+    padding: 2px 8px;
+  }
+
+  form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+  }
+
+  .govuk-button {
+    font-size: 14px;
+    padding: 4px 10px;
+    margin: 0;
+  }
+}

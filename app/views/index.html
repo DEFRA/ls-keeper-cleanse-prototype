@@ -1,19 +1,16 @@
 {% extends "layouts/main.html" %}
 
-{% set pageName="Home" %}
+{% set pageName="Dashboard" %}
 
 {% block content %}
 
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
-
-    {% include "govuk-prototype-kit/includes/homepage-top.njk" %}
-
     <h1 class="govuk-heading-xl">
-      {{ serviceName }}
+      Keeper data cleanse
     </h1>
-
-    {% include "govuk-prototype-kit/includes/homepage-bottom.njk" %}
+    <p class="govuk-body-l">This page is served by the dashboard route. If you see this, the route may not have loaded.</p>
+    <p class="govuk-body"><a href="/" class="govuk-link">Go to dashboard</a></p>
   </div>
 </div>
 
